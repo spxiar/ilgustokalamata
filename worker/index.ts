@@ -1,8 +1,20 @@
 import { EmailMessage } from 'cloudflare:email';
-import type { ContactEnv, PagesFunctionContext } from '../env';
 
-const MAX_BODY_BYTES = 8192;
-const EMAIL_PATTERN = /^[^\s@<>(),;:\\"[\]]+@[^\s@<>(),;:\\"[\]]+\.[^\s@<>(),;:\\"[\]]{2,}$/;
+interface SendEmailBinding {
+  send(message: unknown): Promise<void>;
+}
+
+interface AssetsBinding {
+  fetch(request: Request): Promise<Response>;
+}
+
+export interface Env {
+  ASSETS: AssetsBinding;
+  SEND_EMAIL?: SendEmailBinding;
+  CONTACT_FROM_EMAIL?: string;
+  CONTACT_TO_EMAIL?: string;
+  ALLOWED_ORIGIN?: string;
+}
 
 interface ContactPayload {
   name?: unknown;
@@ -11,6 +23,9 @@ interface ContactPayload {
   message?: unknown;
   website?: unknown;
 }
+
+const MAX_BODY_BYTES = 8192;
+const EMAIL_PATTERN = /^[^\s@<>(),;:\\"[\]]+@[^\s@<>(),;:\\"[\]]+\.[^\s@<>(),;:\\"[\]]{2,}$/;
 
 function jsonResponse(body: Record<string, unknown>, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -48,11 +63,7 @@ function encodeRfc2047Utf8(text: string): string {
   return `=?UTF-8?B?${btoa(binary)}?=`;
 }
 
-export async function onRequestPost(
-  context: PagesFunctionContext<ContactEnv>,
-): Promise<Response> {
-  const { request, env } = context;
-
+async function handleContactPost(request: Request, env: Env): Promise<Response> {
   // Optional same-origin check when ALLOWED_ORIGIN is configured
   const allowedOrigin = env.ALLOWED_ORIGIN?.trim();
   if (allowedOrigin) {
@@ -172,6 +183,20 @@ export async function onRequestPost(
   }
 }
 
-export async function onRequestOptions(): Promise<Response> {
-  return new Response(null, { status: 204 });
-}
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const url = new URL(request.url);
+
+    if (url.pathname === '/api/contact') {
+      if (request.method === 'OPTIONS') {
+        return new Response(null, { status: 204 });
+      }
+      if (request.method === 'POST') {
+        return handleContactPost(request, env);
+      }
+      return jsonResponse({ ok: false, error: 'Method not allowed.' }, 405);
+    }
+
+    return env.ASSETS.fetch(request);
+  },
+};
