@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
+  --color-limestone: #FAF9F6;
+  --color-linen: #F2EFE9;
+  --color-espresso: #161614;
+  --color-stone-muted: #5C5952;
+  --color-olive: #2F4538;
+  --color-olive-hover: #23352B;
+  --color-hairline: #E5E1D8;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-limestone);
+    color: var(--color-espresso);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

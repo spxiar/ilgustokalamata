@@ -1,0 +1,6 @@
+{
+  "name": "Il Gusto Kalamata",
+  "description": "Authentic Italian pizzeria and trattoria by the sea in Paliochora, Avia, Kalamata since 1994.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

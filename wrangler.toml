@@ -1,0 +1,12 @@
+# Cloudflare Pages & Functions configuration for ilgustokalamata.gr
+# Safe to commit to a public GitHub repository: contains NO secrets or personal email addresses.
+name = "ilgustokalamata"
+compatibility_date = "2026-12-25"
+pages_build_output_dir = "dist"
+
+# Cloudflare native Email binding.
+# The actual recipient Gmail (CONTACT_TO_EMAIL) and sender (CONTACT_FROM_EMAIL)
+# are configured as encrypted Secrets / Environment Variables in the Cloudflare Pages Dashboard,
+# so they are NEVER stored in this file or visible in GitHub.
+[[send_email]]
+name = "SEND_EMAIL"
